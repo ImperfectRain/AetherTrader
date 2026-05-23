@@ -1,0 +1,12 @@
+{
+  "Author": "ImperfectRain",
+  "Name": "AetherTrader",
+  "Punchline": "Find marketboard flip leads across FFXIV markets.",
+  "Description": "A personal Universalis-backed flip scanner. Use /atrader to compare buy-side market leads with a configured home sell world.",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "market",
+    "universalis",
+    "gil"
+  ]
+}

@@ -1,78 +1,63 @@
-> ⚠️ **Don't click Fork!**
-> 
-> This is a GitHub Template repo. If you want to use this for a plugin, [use this template][new-repo] to make a new repo!
->
-> ![image](https://github.com/goatcorp/SamplePlugin/assets/16760685/d9732094-e1ed-4769-a70b-58ed2b92580c)
+# AetherTrader
 
-# SamplePlugin
+AetherTrader is a Dalamud economy-analysis plugin for Final Fantasy XIV. It combines Universalis market data with local game data to recommend flips, crafts, farm loops, route plans, and retainer sale actions.
 
-[![Use This Template badge](https://img.shields.io/badge/Use%20This%20Template-0?logo=github&labelColor=grey)][new-repo]
+The plugin is designed as a decision-support tool. It does not automate buying, selling, teleporting, combat, movement, gathering, or crafting.
 
+## Features
 
-Simple example plugin for Dalamud.
+- `/atrader` command with main and settings windows.
+- Cross-world flip scanner with configurable home world, buy scope, scan size, ROI, profit, sale velocity, tax, and undercut buffer.
+- History-aware flip scoring using recent home-world sale history, conservative sell estimates, sale velocity, price spread, and stability labels.
+- Current-listing depth validation with buyable units, suggested quantity, home-floor checks, competition penalties, and data center/world display.
+- Local market memory that records scan observations and labels items as locally stable, mixed, volatile, or new.
+- Flip route planner that spends a liquid-gil budget across high-priority buys and groups the itinerary by data center/world.
+- Optional sale-slot-aware route planning for cases where retainer capacity should constrain the shopping list.
+- Best Now dashboard that compares flips, crafts, farms, and stale retainer actions in one unified recommendation list.
+- Craft recommender using Lumina recipe data and Universalis prices.
+- Crafter/gatherer level profile with craft filters for craftable-now, within-five-levels, or full market-data views.
+- Stage-aware craft goals for low-level and leveling characters, including profit, leveling, and near-future goal labels.
+- One-level intermediate craft-vs-buy costing for recipe ingredients.
+- Dynamic monster-drop recommender using supplemental mob drop/spawn data, grouped into nearby spawn clusters.
+- Learned farm yield support from manual observations or automatic session tracking of nearby enemy deaths and inventory gains.
+- Always-record farm mode that uses the latest scanned farm loops and pauses in duty territories.
+- Sales and cashflow ledger for planned flips, retainer listings, confirmed sale revenue, inferred purchases, and unattributed gil inflow/outflow.
+- Retainer summary with sale-slot counts, names, gil, inventory count, and automatic open-retainer market listing sync.
 
-This is not designed to be the simplest possible example, but it is also not designed to cover everything you might want to do. For more detailed questions, come ask in [the Discord](https://discord.gg/holdshift).
+## Architecture
 
-## Main Points
+- `AetherTrader/Services/UniversalisClient.cs` handles Universalis API calls, request pacing, retries, and short-lived caching.
+- `AetherTrader/Services/FlipScanService.cs` screens marketable items, validates sale history and listing depth, and scores flip candidates.
+- `AetherTrader/Services/FlipRoutePlannerService.cs` turns flip candidates into budget-aware purchase itineraries.
+- `AetherTrader/Services/OpportunityDashboardService.cs` ranks flips, crafts, farms, and retainer actions into a single action list.
+- `AetherTrader/Services/CraftRecommendationService.cs` prices craft outputs, direct materials, and one-level craftable intermediates.
+- `AetherTrader/Services/FarmRecommendationService.cs` builds market-priced farm loops from mob drop and spawn data.
+- `AetherTrader/Services/FarmTrackingService.cs` records local farm observations from enemy death transitions and bag deltas.
+- `AetherTrader/Services/RetainerListingTrackerService.cs` syncs the currently loaded retainer market inventory into tracked sale rows.
+- `AetherTrader/Services/ItemCatalog.cs` resolves item names and recipes from local game data.
+- `AetherTrader/Models` contains API, scanner, planner, and recommendation models.
+- `AetherTrader/Windows` contains the Dalamud ImGui windows.
 
-* Simple functional plugin
-  * Slash command
-  * Main UI
-  * Settings UI
-  * Image loading
-  * Plugin json
-* Simple, slightly-improved plugin configuration handling
-* Project organization
-  * Copies all necessary plugin files to the output directory
-    * Does not copy dependencies that are provided by dalamud
-    * Output directory can be zipped directly and have exactly what is required
-  * Hides data files from visual studio to reduce clutter
-    * Also allows having data files in different paths than VS would usually allow if done in the IDE directly
+## Building
 
+Open `AetherTrader.sln` or build from the repository root:
 
-The intention is less that any of this is used directly in other projects, and more to show how similar things can be done.
+```powershell
+dotnet build AetherTrader.sln -c Debug
+```
 
-## How To Use
+The development plugin DLL is emitted at:
 
-### Getting Started
+```text
+AetherTrader/bin/x64/Debug/AetherTrader.dll
+```
 
-To begin, [clone this template repository][new-repo] to your own GitHub account. This will automatically bring in everything you need to get a jumpstart on development. You do not need to fork this repository unless you intend to contribute modifications to it.
+## Notes and Limitations
 
-Be sure to also check out the [Dalamud Developer Docs][dalamud-docs] for helpful information about building your own plugin. The Developer Docs includes helpful information about all sorts of things, including [how to submit][submit] your newly-created plugin to the official repository. Assuming you use this template repository, the provided project build configuration and license are already chosen to make everything a breeze.
+Universalis data can be stale, manipulated, sparse, or temporarily rate-limited. AetherTrader therefore treats scan results as leads, not guarantees.
 
-[new-repo]: https://github.com/new?template_name=SamplePlugin&template_owner=goatcorp
-[dalamud-docs]: https://dalamud.dev
-[submit]: https://dalamud.dev/plugin-publishing/submission
+Retainer market inventory containers expose listed item stacks, but exact listing prices and full historical sale rows may require deeper client-structure or addon parsing. When exact prices are not available, AetherTrader links planned flips to retainer rows where possible and otherwise uses home-world market estimates.
 
-### Prerequisites
+Farm drop rates are estimated until enough local observations have been collected. Automatic farm tracking uses nearby visible enemy death transitions and inventory gains, so unrelated bag changes while tracking can pollute learned rates.
 
-SamplePlugin assumes all the following prerequisites are met:
-
-* XIVLauncher, FINAL FANTASY XIV, and Dalamud have all been installed and the game has been run with Dalamud at least once.
-* XIVLauncher is installed to its default directories and configurations.
-  * If a custom path is required for Dalamud's dev directory, it must be set with the `DALAMUD_HOME` environment variable.
-* A .NET Core 8 SDK has been installed and configured, or is otherwise available. (In most cases, the IDE will take care of this.)
-
-### Building
-
-1. Open up `SamplePlugin.sln` in your C# editor of choice (likely [Visual Studio](https://visualstudio.microsoft.com) or [JetBrains Rider](https://www.jetbrains.com/rider/)).
-2. Build the solution. By default, this will build a `Debug` build, but you can switch to `Release` in your IDE.
-3. The resulting plugin can be found at `SamplePlugin/bin/x64/Debug/SamplePlugin.dll` (or `Release` if appropriate.)
-
-### Activating in-game
-
-1. Launch the game and use `/xlsettings` in chat or `xlsettings` in the Dalamud Console to open up the Dalamud settings.
-    * In here, go to `Experimental`, and add the full path to the `SamplePlugin.dll` to the list of Dev Plugin Locations.
-2. Next, use `/xlplugins` (chat) or `xlplugins` (console) to open up the Plugin Installer.
-    * In here, go to `Dev Tools > Installed Dev Plugins`, and the `SamplePlugin` should be visible. Enable it.
-3. You should now be able to use `/pmycommand` (chat) or `pmycommand` (console)!
-
-Note that you only need to add it to the Dev Plugin Locations once (Step 1); it is preserved afterwards. You can disable, enable, or load your plugin on startup through the Plugin Installer.
-
-### Reconfiguring for your own uses
-
-Replace all references to `SamplePlugin` in all the files and filenames with your desired name, then start building the plugin of your dreams. You'll figure it out 😁
-
-Dalamud will load the JSON file (by default, `SamplePlugin/SamplePlugin.json`) next to your DLL and use it for metadata, including the description for your plugin in the Plugin Installer. Make sure to update this with information relevant to _your_ plugin!
-
-All participation in this repository is governed by our [Code of Conduct](https://dalamud.dev/code-of-conduct). If you used AI tooling at any point, review the [AI Usage Policy](https://dalamud.dev/plugin-publishing/ai-policy) and disclose your level of AI use. Entirely AI-generated submissions will be rejected, and undisclosed AI use may result in a ban.
+Craft recommendations are stage-aware and useful while leveling, but the recipe optimizer is still intentionally conservative. It currently supports direct material pricing and one-level intermediate craft-vs-buy decisions rather than a full recursive production-chain solver.
